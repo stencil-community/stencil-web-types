@@ -1,8 +1,23 @@
 import type { MockInstance } from 'vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type WebTypesConfig, webTypesOutputTarget } from './index.js';
-import { type Config } from '@stencil/core/internal';
+import type { BuildCtx, CompilerCtx, Config } from '@stencil/core/compiler';
 import { join, normalize } from 'path';
+
+vi.mock('./generate-web-types.js', () => ({ generateWebTypes: () => ({}) }));
+
+/**
+ * Run the output target's generator, returning the path that it wrote to
+ */
+const getWrittenPath = async (outputTarget: ReturnType<typeof webTypesOutputTarget>): Promise<string> => {
+  const writeFile = vi.fn<(path: string, content: string) => void>();
+  const compilerCtx = { fs: { writeFile } } as unknown as CompilerCtx;
+  const buildCtx = { createTimeSpan: () => ({ finish: () => null }) } as unknown as BuildCtx;
+
+  await outputTarget.generator({ rootDir: '' }, compilerCtx, buildCtx, {} as any);
+
+  return writeFile.mock.calls[0]![0];
+};
 
 describe('webTypesOutputTarget', () => {
   describe('validate', () => {
@@ -21,12 +36,12 @@ describe('webTypesOutputTarget', () => {
 
         it.each([normalize('/user/defined/directory/web-types.json'), normalize('/user/defined/directory/types.json')])(
           "does not override a user-provided, absolute path, '%s'",
-          (expectedDir) => {
-            const outputTargetConfig: WebTypesConfig = { outFile: expectedDir };
+          async (expectedDir) => {
+            const outputTarget = webTypesOutputTarget({ outFile: expectedDir });
 
-            webTypesOutputTarget(outputTargetConfig).validate!({ rootDir: '' }, []);
+            outputTarget.validate!({ rootDir: '' }, []);
 
-            expect(outputTargetConfig.outFile).toBe(expectedDir);
+            expect(await getWrittenPath(outputTarget)).toBe(expectedDir);
           },
         );
 
@@ -48,12 +63,12 @@ describe('webTypesOutputTarget', () => {
           [normalize('./web-types.json'), normalize('~/one/two/web-types.json')],
           [normalize('../web-types.json'), normalize('~/one/web-types.json')],
           [normalize('../../web-types.json'), normalize('~/web-types.json')],
-        ])("normalizes relative path '%s' against rootDir", (relPath, expected) => {
-          const outputTargetConfig: WebTypesConfig = { outFile: relPath };
+        ])("normalizes relative path '%s' against rootDir", async (relPath, expected) => {
+          const outputTarget = webTypesOutputTarget({ outFile: relPath });
 
-          webTypesOutputTarget(outputTargetConfig).validate!({ rootDir: normalize('~/one/two/') }, []);
+          outputTarget.validate!({ rootDir: normalize('~/one/two/') }, []);
 
-          expect(outputTargetConfig.outFile).toBe(expected);
+          expect(await getWrittenPath(outputTarget)).toBe(expected);
         });
 
         it.each([
@@ -67,21 +82,34 @@ describe('webTypesOutputTarget', () => {
           normalize('~/user.defined.directory/.'),
           normalize('/user/defined/directory/types.txt'),
           normalize('/user/defined/directory/no-trailing-slash'),
-        ])("sets the filename if none is detected for '%s'", (dirName) => {
+        ])("sets the filename if none is detected for '%s'", async (dirName) => {
           const expectedDir = join(`${dirName}`, 'web-types.json');
-          const outputTargetConfig: WebTypesConfig = { outFile: dirName };
+          const outputTarget = webTypesOutputTarget({ outFile: dirName });
 
-          webTypesOutputTarget(outputTargetConfig).validate!({ rootDir: '' }, []);
+          outputTarget.validate!({ rootDir: '' }, []);
 
-          expect(outputTargetConfig.outFile).toBe(expectedDir);
+          expect(await getWrittenPath(outputTarget)).toBe(expectedDir);
         });
 
-        it('provides a reasonable default if the user does not provide a directory', () => {
+        it('provides a reasonable default if the user does not provide a directory', async () => {
+          const outputTarget = webTypesOutputTarget();
+
+          outputTarget.validate!({ rootDir: '' }, []);
+
+          expect(await getWrittenPath(outputTarget)).toBe('web-types.json');
+        });
+
+        it('does not warn or change the output path when validated more than once', async () => {
           const outputTargetConfig: WebTypesConfig = {};
+          const outputTarget = webTypesOutputTarget(outputTargetConfig);
+          const rootDir = normalize('/some/mocked/field');
 
-          webTypesOutputTarget(outputTargetConfig).validate!({ rootDir: '' }, []);
+          outputTarget.validate!({ rootDir }, []);
+          outputTarget.validate!({ rootDir }, []);
 
-          expect(outputTargetConfig.outFile).toBe('web-types.json');
+          expect(consoleWarnSpy).not.toHaveBeenCalled();
+          expect(outputTargetConfig).toEqual({});
+          expect(await getWrittenPath(outputTarget)).toBe(join(rootDir, 'web-types.json'));
         });
       });
     });
