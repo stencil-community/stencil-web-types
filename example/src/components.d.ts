@@ -16,7 +16,7 @@ export namespace Components {
         /**
           * The last name
          */
-        "last": string;
+        "last"?: string;
         /**
           * The middle name, defaults to "Unknown"
           * @default "Unknown"
@@ -26,7 +26,7 @@ export namespace Components {
           * A suffix, for titles like "PhD" and "MBA"
           * @deprecated
          */
-        "suffix": string;
+        "suffix"?: string;
     }
     /**
      * An example using Shadow Parts.
