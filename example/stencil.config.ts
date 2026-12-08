@@ -1,4 +1,4 @@
-import { Config } from '@stencil/core';
+import type { Config } from '@stencil/core';
 import { webTypesOutputTarget } from '@stencil-community/web-types-output-target';
 
 export const config: Config = {
