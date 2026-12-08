@@ -1,4 +1,5 @@
-import { afterEach, beforeEach, describe, expect, it, MockInstance, vi } from 'vitest';
+import type { MockInstance } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { type WebTypesConfig, webTypesOutputTarget } from './index.js';
 import { type Config } from '@stencil/core/internal';
 import { join, normalize } from 'path';

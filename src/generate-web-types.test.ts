@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { BuildCtx } from '@stencil/core/internal';
-import { WebType } from './index';
+import type { BuildCtx } from '@stencil/core/internal';
+import type { WebType } from './index';
 import { getWebTypesInfo, generateWebTypes } from './generate-web-types';
 
 const MOCK_WORKING_DIR = '/tmp/mock/dir';

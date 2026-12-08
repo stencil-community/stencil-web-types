@@ -2,7 +2,9 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "jsx-a11y", "import", "typescript", "vitest"],
   "categories": {},
-  "rules": {},
+  "rules": {
+    "typescript/consistent-type-imports": "error"
+  },
   "settings": {
     "vitest": {
       "typecheck": true

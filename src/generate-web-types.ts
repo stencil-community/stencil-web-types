@@ -1,7 +1,7 @@
 import type { BuildCtx } from '@stencil/core/internal';
 import { generateElementInfo } from './contributions/html-contributions';
 import { generateJsEvents, generateJsProperties } from './contributions/js-contributions';
-import { WebType } from './index';
+import type { WebType } from './index';
 
 /**
  * Generate the contents of the web-types document
