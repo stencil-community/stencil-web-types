@@ -3,9 +3,8 @@ import type {
   ComponentCompilerProperty,
   JsonDocsPart,
   JsonDocsTag,
-} from '@stencil/core/internal';
+} from '@stencil/core/compiler';
 import type { CssPart, ElementInfo } from '../index';
-import type { JsonDocsPart } from '@stencil/core/internal';
 import { relative } from 'path';
 
 // https://plugins.jetbrains.com/docs/intellij/websymbols-web-types.html#web-components

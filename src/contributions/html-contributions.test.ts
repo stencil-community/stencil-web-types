@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { generateElementInfo } from './html-contributions';
 import type { ElementInfo } from '../index';
-import type { ComponentCompilerMeta } from '@stencil/core/internal';
+import type { ComponentCompilerMeta } from '@stencil/core/compiler';
 import { join } from 'node:path';
 
 const MOCK_STENCIL_ROOT_DIR = '/';
