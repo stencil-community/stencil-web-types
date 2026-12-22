@@ -20,7 +20,7 @@
   },
   "devDependencies": {
     "@stencil-community/web-types-output-target": "file:..",
-    "@stencil/core": "^5.0.0-rc.25"
+    "@stencil/core": "^5.0.0-rc.26"
   },
   "license": "MIT",
   "web-types": "./web-types.json"
