@@ -43,9 +43,20 @@ Please see our [Contributor Code of Conduct](https://github.com/stencil-communit
 1. Fork the repo.
 2. Clone your fork.
 3. Make a branch for your change.
-4. This repo uses [volta](https://volta.sh) to manage its npm and Node versions.
-   [Install it](https://docs.volta.sh/guide/getting-started) before proceeding.
-   1. There's no need to install a specific version of npm or Node right now, it shall be done automatically for you in the next step.
+4. This project uses [Mise](https://mise.jdx.dev) to manage the versions of npm and Node.js used in its development. While not strictly _required_, it's highly suggested that Mise be installed/running to ensure your version of Node/npm matches this project's blessed version(s). To get Mise setup, add the following to `~/.zshrc`:
+
+```console
+eval "$(/opt/homebrew/bin/mise activate zsh)"
+eval "$(mise activate zsh --shims)"
+```
+
+Then run
+
+```console
+$ source ~/.zshrc
+$ mise use --global node@24 npm@11
+```
+
 5. Run `npm ci` to install dependencies
 6. Run `npm run build` to build the project
 
