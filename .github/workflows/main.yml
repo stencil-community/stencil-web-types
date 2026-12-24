@@ -33,7 +33,7 @@ jobs:
       - name: Build project
         run: npm run build
       - name: Run Tests
-        run: npm test -- --no-watch
+        run: npm test
 
       # Verify that the Example Project Builds
       - name: Install Example Project Dependencies

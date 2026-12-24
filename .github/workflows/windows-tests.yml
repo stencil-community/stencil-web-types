@@ -29,4 +29,4 @@ jobs:
         run: npm ci
 
       - name: Run Tests
-        run: npm.cmd test -- --no-watch
+        run: npm.cmd test
