@@ -13,7 +13,7 @@
     "skipChecks": true
   },
   "plugins": {
-    "@release-it/conventional-changelog": {
+    "./scripts/changelog-plugin.mts": {
       "header": "# Changelog",
       "infile": "CHANGELOG.md",
       "preset": {

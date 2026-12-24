@@ -11,7 +11,7 @@ const BOT_MARKERS: ReadonlyArray<string> = ['dependabot', 'renovate'];
 
 // "Bump X from A to B" (classic Dependabot; some Renovate configs use this too)
 const FROM_TO_RE =
-  /^(?<indent>[-*]\s+)(?:Bump|Update(?:\s+dependency)?|chore\(deps[^)]*\):\s*update(?:\s+dependency)?)\s+(?<pkg>\S+)\s+from\s+(?<old>\S+)\s+to\s+(?<new>\S+)\b.*?by\s+@(?<author>\S+)\s+in\s+(?<link>\S+)\s*$/i;
+  /^(?<indent>[-*]\s+)(?:chore\(deps[^)]*\):\s*)?(?:Bump|Update(?:\s+dependency)?)\s+(?<pkg>\S+)\s+from\s+(?<old>\S+)\s+to\s+(?<new>\S+)\b.*?by\s+@(?<author>\S+)\s+in\s+(?<link>\S+)\s*$/i;
 
 // "Update dependency X to vY" / "Update X action to vY" (Renovate, no "from" version given)
 const TO_ONLY_RE =
@@ -71,6 +71,21 @@ function maxVersion(versions: ReadonlyArray<string>): string | null {
     return null;
   }
   return versions.reduce((max, v) => (compareVersionKeys(versionKey(v), versionKey(max)) > 0 ? v : max));
+}
+
+/**
+ * Get the version a package was at before a group of updates, or `null` if it isn't known.
+ *
+ * Not every update states the version it was made from. The lowest "from" version is only the starting point if it's older
+ * than every version that was updated to. Otherwise, there was an earlier update that didn't state its "from" version.
+ */
+function startingVersion(updates: ReadonlyArray<BotUpdate>): string | null {
+  const oldest = minVersion(updates.flatMap((u) => (u.old ? [u.old] : [])));
+  if (oldest === null) {
+    return null;
+  }
+  const oldestKey = versionKey(oldest);
+  return updates.every((u) => compareVersionKeys(oldestKey, versionKey(u.new)) < 0) ? oldest : null;
 }
 
 function parseLine(line: string): BotUpdate | null {
@@ -156,16 +171,14 @@ function render(tokens: ReadonlyArray<Token>, groups: ReadonlyMap<string, Readon
       continue;
     }
 
-    const allVersions: ReadonlyArray<string> = updates.flatMap((u) => (u.old ? [u.old, u.new] : [u.new]));
-    const rangeOld = minVersion(allVersions);
-    const rangeNew = maxVersion(allVersions);
+    const rangeOld = startingVersion(updates);
+    const rangeNew = maxVersion(updates.map((u) => u.new));
 
     const countLabel = `${updates.length} updates`;
 
-    const summary =
-      rangeOld && rangeNew
-        ? `* Bump \`${pkg}\` from \`${rangeOld}\` to \`${rangeNew}\` (${countLabel})`
-        : `* Bump \`${pkg}\` (${countLabel})`;
+    const summary = rangeOld
+      ? `* Bump \`${pkg}\` from \`${rangeOld}\` to \`${rangeNew}\` (${countLabel})`
+      : `* Bump \`${pkg}\` to \`${rangeNew}\` (${countLabel})`;
 
     out.push(summary);
     for (const u of updates) {
