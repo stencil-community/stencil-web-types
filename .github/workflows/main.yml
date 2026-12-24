@@ -21,10 +21,9 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.2.0
+      - uses: jdx/mise-action@v5.6.1
         with:
-          node-version-file: 'package.json'
-          cache: 'npm'
+          cache_key: "{{default}}-${{ hashFiles('package.json') }}"
       - name: Install dependencies
         run: npm ci
       - name: Run Format Check
@@ -34,7 +33,7 @@ jobs:
       - name: Build project
         run: npm run build
       - name: Run Tests
-        run: npm test -- --no-watch
+        run: npm test
 
       # Verify that the Example Project Builds
       - name: Install Example Project Dependencies

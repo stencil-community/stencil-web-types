@@ -5,3 +5,6 @@ dist/
 node_modules/
 *.js
 *.tgz
+
+# Local Mise Overrides
+mise.local.toml

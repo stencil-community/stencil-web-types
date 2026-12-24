@@ -19,10 +19,9 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7.2.0
+      - uses: jdx/mise-action@v5.6.1
         with:
-          node-version-file: 'package.json'
-          cache: 'npm'
+          cache_key: "{{default}}-${{ hashFiles('package.json') }}"
       - name: Install dependencies
         run: npm ci
       - name: Run Renovate Validator
