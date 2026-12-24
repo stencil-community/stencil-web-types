@@ -176,15 +176,18 @@ function render(tokens: ReadonlyArray<Token>, groups: ReadonlyMap<string, Readon
 
     const countLabel = `${updates.length} updates`;
 
+    // markdown isn't rendered inside of <summary>, so use <code> instead of backticks
     const summary = rangeOld
-      ? `* Bump \`${pkg}\` from \`${rangeOld}\` to \`${rangeNew}\` (${countLabel})`
-      : `* Bump \`${pkg}\` to \`${rangeNew}\` (${countLabel})`;
+      ? `Bump <code>${pkg}</code> from <code>${rangeOld}</code> to <code>${rangeNew}</code> (${countLabel})`
+      : `Bump <code>${pkg}</code> to <code>${rangeNew}</code> (${countLabel})`;
 
-    out.push(summary);
+    // the blank lines are required for the list inside of <details> to be rendered as markdown
+    out.push(`* <details><summary>${summary}</summary>`, '');
     for (const u of updates) {
       const body = u.raw.replace(/^[-*]\s*/, '').trim();
       out.push(`  - ${body}`);
     }
+    out.push('', '  </details>');
   }
 
   return out.join('\n');
