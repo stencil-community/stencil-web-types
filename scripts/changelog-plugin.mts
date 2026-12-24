@@ -15,14 +15,22 @@ const PR_SUFFIX_RE = /\s*\(#(\d+)\)$/;
  * A release-it plugin that generates a changelog from semantic commits, followed by a list of the dependency updates made
  * by bots. The updates are grouped by `group-bot-updates.mts`.
  *
- * The result is used for both CHANGELOG.md and the GitHub release notes.
+ * The GitHub release notes only contain the semantic commits, and refer to CHANGELOG.md for the rest.
  */
 export default class ChangelogPlugin extends ConventionalChangelog {
+  // the changelog for this release, without the dependency updates
+  private semanticChangelog = '';
+
   async generateChangelog(options: { releaseCount?: number } = {}): Promise<string> {
     const changelog: string = await super.generateChangelog(options);
 
-    // a `releaseCount` of 0 regenerates every entry at once, so there isn't a single release to add the updates to
-    const updates = options.releaseCount === 0 ? [] : this.getBotUpdates();
+    // a `releaseCount` of 0 regenerates every entry at once, rather than the entry for a single release
+    if (options.releaseCount === 0) {
+      return changelog;
+    }
+    this.semanticChangelog = changelog;
+
+    const updates = this.getBotUpdates();
     if (updates.length === 0) {
       return changelog;
     }
@@ -35,14 +43,42 @@ export default class ChangelogPlugin extends ConventionalChangelog {
     return `${changelog}\n\n### Dependencies\n\n${grouped.trim()}`;
   }
 
+  async beforeRelease(): Promise<void> {
+    // this writes CHANGELOG.md
+    await super.beforeRelease();
+
+    // release-it uses `changelog` as the GitHub release notes, which it reads after this
+    const releaseNotes = this.getReleaseNotes();
+    this.config.setContext({ changelog: releaseNotes });
+    this.log.preview({ title: 'release notes', text: releaseNotes });
+  }
+
+  private getReleaseNotes(): string {
+    const { tagName } = this.config.getContext();
+    const notes = [this.semanticChangelog];
+
+    // if there aren't any changes to list, the changelog is only a heading
+    if (!this.semanticChangelog.includes('\n')) {
+      notes.push('No user-facing changes.');
+    }
+    notes.push(`See [CHANGELOG.md](${this.getRepoUrl()}/blob/${tagName}/CHANGELOG.md) for detailed updates`);
+
+    return notes.join('\n\n');
+  }
+
+  private getRepoUrl(): string {
+    const { repo } = this.config.getContext();
+    return `https://${repo.host}/${repo.repository}`;
+  }
+
   /**
    * Get the dependency updates in this release, in the format of GitHub's generated release notes. This is the format that
    * `group-bot-updates.mts` parses.
    */
   private getBotUpdates(): string[] {
-    const { latestTag, secondLatestTag, repo } = this.config.getContext();
+    const { latestTag, secondLatestTag } = this.config.getContext();
     const [from, to] = this.config.isIncrement ? [latestTag, 'HEAD'] : [secondLatestTag, latestTag];
-    const repoUrl = `https://${repo.host}/${repo.repository}`;
+    const repoUrl = this.getRepoUrl();
 
     const log = execFileSync(
       'git',
