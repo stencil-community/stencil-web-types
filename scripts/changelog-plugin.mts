@@ -23,11 +23,6 @@ export default class ChangelogPlugin extends ConventionalChangelog {
 
   async generateChangelog(options: { releaseCount?: number } = {}): Promise<string> {
     const changelog: string = await super.generateChangelog(options);
-
-    // a `releaseCount` of 0 regenerates every entry at once, rather than the entry for a single release
-    if (options.releaseCount === 0) {
-      return changelog;
-    }
     this.semanticChangelog = changelog;
 
     const updates = this.getBotUpdates();
