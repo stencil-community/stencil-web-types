@@ -5,7 +5,7 @@ import { Component, Prop, h } from '@stencil/core';
  */
 @Component({
   tag: 'my-component',
-  shadow: true,
+  encapsulation: { type: 'shadow' },
 })
 export class MyComponent {
   /**
@@ -21,13 +21,13 @@ export class MyComponent {
   /**
    * The last name
    */
-  @Prop() last: string;
+  @Prop() last?: string;
 
   /**
    * A suffix, for titles like "PhD" and "MBA"
    * @deprecated
    */
-  @Prop() suffix: string;
+  @Prop() suffix?: string;
 
   render() {
     return <div>Hello, World! I'm here</div>;

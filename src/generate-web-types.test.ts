@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { BuildCtx } from '@stencil/core/internal';
+import type { BuildCtx } from '@stencil/core/compiler';
 import type { WebType } from './index';
 import { getWebTypesInfo, generateWebTypes } from './generate-web-types';
 
